@@ -1,0 +1,174 @@
+<title>Knowledge assistant brief</title>
+<meta name="claude:search" content="One-page stakeholder brief for an AI knowledge assistant that helps customer-service agents find answers in SOPs and product documents during calls. Covers the business problem, a retrieval-augmented generation (RAG) architecture, and governance: privacy, access, human review, citations, conflicts and audit logs. Clean light and dark document layout. Also called a RAG proposal or project one-pager.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: single A4-like column; header band, 2-col problem/solution, flow diagram, 3-col governance, decisions footer */
+:root{
+  --bg:#f5f7f9; --paper:#ffffff; --fg:#17202a; --muted:#52606d; --line:#d8dfe6;
+  --accent:#0b5d73; --accent-soft:#e1f0f4; --warn:#8a5a00; --warn-soft:#fbf0d9;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --paper:#161e24; --fg:#e6ecf1; --muted:#9aa9b6; --line:#2b3741;
+  --accent:#62c3da; --accent-soft:#16323b; --warn:#e8bd6a; --warn-soft:#352a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --paper:#161e24; --fg:#e6ecf1; --muted:#9aa9b6; --line:#2b3741;
+  --accent:#62c3da; --accent-soft:#16323b; --warn:#e8bd6a; --warn-soft:#352a12; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:880px;margin:0 auto;background:var(--paper);border:1px solid var(--line);padding:clamp(18px,4vw,40px);display:grid;gap:26px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(22px,4vw,30px);font-weight:600}
+h2{font-size:12px;font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px}
+h3{font-size:14px;font-weight:600;margin-bottom:4px}
+p{margin:0}
+ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.meta{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.lede{color:var(--muted);max-width:65ch;margin-top:8px;font-size:15px}
+.cols{display:grid;gap:22px}
+.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.c3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cols>*{min-width:0}
+.flow{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start}
+.lane-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:8px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.step{background:var(--accent-soft);padding:6px 10px;font-size:12.5px;border-left:3px solid var(--accent)}
+.step.stop{background:var(--warn-soft);border-left-color:var(--warn)}
+.arrow{color:var(--muted);align-self:center}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.roles div{border:1px solid var(--line);padding:8px 10px;font-size:13px}
+.roles b{display:block;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+.note{background:var(--warn-soft);padding:10px 12px;font-size:13px;border-left:3px solid var(--warn)}
+.note b{color:var(--warn)}
+@media(max-width:480px){.lane{grid-template-columns:1fr}.lane-label{padding-top:0}}
+</style>
+
+<main class="sheet">
+<header>
+  <div class="meta">Proposal · Customer service · Draft for review</div>
+  <h1>Knowledge assistant for customer-service agents</h1>
+  <p class="lede">An assistant inside the agent's existing tool that answers questions from approved SOPs and product documents, shows its sources, and says so when it cannot find a reliable answer.</p>
+</header>
+
+<section>
+  <h2>1 · Problem and how AI helps</h2>
+  <div class="cols c2">
+    <div>
+      <h3>Today</h3>
+      <ul>
+        <li>Agents search long SOPs and product documents by hand while the customer waits.</li>
+        <li>Different agents give different answers to the same question.</li>
+        <li>Outdated or duplicate documents can lead to wrong information.</li>
+        <li>New hires take longer to become productive.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Proposed</h3>
+      <ul>
+        <li>The agent asks in plain language and gets a short answer with citations: document, version, section.</li>
+        <li>Answers come only from approved, in-date documents.</li>
+        <li>The agent decides what to tell the customer. The assistant does not decide eligibility, claims or exceptions.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tw" style="margin-top:14px">
+    <table>
+      <thead><tr><th>Expected benefit</th><th>How we measure it</th><th>Baseline needed</th></tr></thead>
+      <tbody>
+        <tr><td>Faster answers</td><td>Time to answer, handle time</td><td>Timed sample of calls</td></tr>
+        <tr><td>Consistent answers</td><td>Agreement across agents</td><td>Audit of sample answers</td></tr>
+        <tr><td>Accuracy</td><td>Score on a golden question set</td><td>Question set written with SMEs</td></tr>
+        <tr><td>Faster onboarding</td><td>Time to proficiency</td><td>Current ramp time</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:8px;color:var(--muted);font-size:12.5px">No baseline figures exist yet. Benefits are hypotheses to be measured in discovery and the pilot.</p>
+</section>
+
+<section>
+  <h2>2 · Architecture</h2>
+  <div class="roles">
+    <div><b>Agent</b>Asks, checks the source, gives feedback.</div>
+    <div><b>Knowledge base</b>Approved documents with owner, version, dates and access group.</div>
+    <div><b>RAG layer</b>Finds the right passages and limits the model to them.</div>
+    <div><b>LLM</b>Writes a concise answer from those passages. Not a source of facts.</div>
+  </div>
+  <div class="flow">
+    <div class="lane">
+      <div class="lane-label">Ingest<br>(offline)</div>
+      <div class="steps">
+        <span class="step">Approved repositories</span><span class="arrow">→</span>
+        <span class="step">Parse and check quality</span><span class="arrow">→</span>
+        <span class="step">Add metadata, remove duplicates</span><span class="arrow">→</span>
+        <span class="step">Chunk by section</span><span class="arrow">→</span>
+        <span class="step">Index (semantic + keyword)</span>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="lane-label">Answer<br>(live)</div>
+      <div class="steps">
+        <span class="step">Redact personal data</span><span class="arrow">→</span>
+        <span class="step">Filter by access, status, date</span><span class="arrow">→</span>
+        <span class="step">Retrieve and rerank</span><span class="arrow">→</span>
+        <span class="step stop">Enough evidence? If not, say "no reliable answer"</span><span class="arrow">→</span>
+        <span class="step">Generate with citations</span><span class="arrow">→</span>
+        <span class="step">Check every claim is cited</span><span class="arrow">→</span>
+        <span class="step">Show and log</span>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:10px;color:var(--muted);font-size:12.5px">Vendor-neutral: the model, embeddings, store and reranker sit behind interfaces so each can be swapped. Hosted or self-hosted depends on privacy and residency requirements.</p>
+</section>
+
+<section>
+  <h2>3 · Governance</h2>
+  <div class="cols c3">
+    <div><h3>Data privacy</h3><ul>
+      <li>Customer records are out of scope. Documents only.</li>
+      <li>Personal data is redacted from questions.</li>
+      <li>Provider terms checked: no training on our data, retention, location.</li>
+      <li>Encryption in transit and at rest.</li></ul></div>
+    <div><h3>Access controls</h3><ul>
+      <li>SSO and roles: agent, content owner, SME reviewer, admin.</li>
+      <li>Search is filtered by entitlement, so restricted content never reaches the model for others.</li></ul></div>
+    <div><h3>Human review</h3><ul>
+      <li>The agent verifies before speaking.</li>
+      <li>Owners approve documents before indexing.</li>
+      <li>High-risk topics go to a human.</li>
+      <li>SMEs review flagged and sampled answers.</li></ul></div>
+    <div><h3>Citations</h3><ul>
+      <li>Each answer shows title, version, date and section, linked to the passage.</li>
+      <li>No citation, no answer.</li></ul></div>
+    <div><h3>Missing or conflicting</h3><ul>
+      <li>Missing: states it cannot find a reliable answer, never fills gaps from general knowledge, and suggests who to ask.</li>
+      <li>Conflict: shows both sources with dates and flags the owner. Applies a documented precedence rule only if one exists.</li>
+      <li>Expired documents are excluded.</li></ul></div>
+    <div><h3>Auditability</h3><ul>
+      <li>Log user, redacted question, passages and versions, model and prompt version, answer, feedback.</li>
+      <li>Tamper-evident, access-restricted, kept per policy.</li>
+      <li>Changes tested against the golden set before release.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Plan and decisions needed</h2>
+  <p><b>Phases:</b> discovery and baselines, then offline prototype, then a small pilot with agreed go/no-go thresholds, then rollout.</p>
+  <div class="note" style="margin-top:10px">
+    <b>Assumptions to confirm:</b> content is PDFs, Word files and wiki pages; agents need answers within about 5 to 10 seconds on live calls; agents work in a CRM with SSO; documents have owners and versions (or can get them); the assistant needs no customer data; legal and compliance will review the use case.
+  </div>
+  <ul style="margin-top:10px">
+    <li>Which document sets are in scope for v1, and who owns each?</li>
+    <li>Which regulatory, residency or approved-vendor limits affect the model choice?</li>
+    <li>Which topics are high-risk and must always go to a human?</li>
+    <li>Where will agents use it: CRM panel, standalone app or chat tool?</li>
+  </ul>
+</section>
+</main>

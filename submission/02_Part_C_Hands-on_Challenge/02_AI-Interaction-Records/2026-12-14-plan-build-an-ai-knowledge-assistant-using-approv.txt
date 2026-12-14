@@ -1,0 +1,204 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/Projects/ai/ai_knowledge_assistant
+
+
+❯ plan Build an AI knowledge assistant using approved tools, e.g. Claude,       
+  internal AI sandbox, Langflow or Copilot Studio with this steps:              
+                                                                                
+  1. Upload sample documents (HR policies, company policies or security         
+  documentation etc)                                                            
+  2. Create a prompt                                                            
+  3. Set up knowledge retrieval                                                 
+  4. Ask test questions                                                         
+  5. Document results                                                           
+  6. Understand user requirements                                               
+  7. Identify knowledge sources                                                 
+  8. Review security requirements                                               
+  9. Design solution architecture                                               
+  10. Define testing approach                                                   
+
+⏺ I'll start by checking what's already in the repo, since the recent commits
+  suggest a lot of this exists.
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Most of this already exists in the repo, so this plan maps your 10 steps to
+  what's built and what's left. I haven't changed any files.
+
+  Where each step stands
+
+  ┌─────┬───────────────┬────────┬──────────────────────────────────────────┐
+  │  #  │     Step      │ Status │                 Evidence                 │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Upload sample │        │ About 45 product brochures in data/, the │
+  │ 1   │  documents    │ Done   │  claims web page, and the agency manual  │
+  │     │               │        │ kept out in data_restricted/             │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Create a      │        │ Grounded-answer prompt in                │
+  │ 2   │ prompt        │ Done   │ kb_assistant/answer.py, with a prompt    │
+  │     │               │        │ version in config.py                     │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Set up        │        │ ingest.py and retrieve.py give a local   │
+  │ 3   │ knowledge     │ Done   │ embedding index with category filters    │
+  │     │ retrieval     │        │ and a keyword boost                      │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │ 4   │ Ask test      │ Partly │ eval/golden.json has 20 cases, and       │
+  │     │ questions     │  done  │ output/ has runs with and without RAG    │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │ 5   │ Document      │ Partly │ The README and the design doc exist, but │
+  │     │ results       │  done  │  there is no written results report      │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Understand    │        │ The design doc covers the business       │
+  │ 6   │ user          │ Partly │ problem and metrics for customer-service │
+  │     │ requirements  │  done  │  agents, but not interviews or           │
+  │     │               │        │ acceptance criteria                      │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Identify      │ Partly │ Sources are implied by data/, with no    │
+  │ 7   │ knowledge     │  done  │ inventory of owner, version or approval  │
+  │     │ sources       │        │ status                                   │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Review        │        │ PII redaction, escalation of high-risk   │
+  │ 8   │ security      │ Partly │ topics and a hash-chained audit log      │
+  │     │ requirements  │  done  │ exist. Role-based access, data retention │
+  │     │               │        │  and provider terms are open             │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Design        │        │ doc/SOLUTION_DESIGN_ASSESSMENT.md and    │
+  │ 9   │ solution      │ Done   │ the one-page brief                       │
+  │     │ architecture  │        │                                          │
+  ├─────┼───────────────┼────────┼──────────────────────────────────────────┤
+  │     │ Define        │ Partly │ A golden-set runner exists, but there is │
+  │ 10  │ testing       │  done  │  no stated pass threshold, SME review or │
+  │     │ approach      │        │  regression policy                       │
+  └─────┴───────────────┴────────┴──────────────────────────────────────────┘
+
+  Plan for the remaining work
+
+  A. Requirements and sources (steps 6 and 7). Write a short requirements
+  section in doc/HANDS_ON_CHALLENGE.md covering these:
+  - Users and top use cases.
+  - Must-have behaviours: cite sources, refuse when unsure, escalate claims and
+    underwriting questions.
+  - Success metrics.
+  - A source inventory table with columns for document, category, owner,
+    version, approved or restricted, and indexed or not.
+
+  B. Security review (step 8). Add a checklist covering these:
+  - PII handling: redaction before the model, and what the document context
+    still leaks.
+  - Role-to-category access: the filter exists, but nothing maps a login to it
+    yet.
+  - Data residency and retention with the LLM provider.
+  - Audit integrity: audit.verify().
+  - Secrets: .env is not committed.
+  - Known gaps: keyword-only escalation and the web snapshot going stale.
+
+  C. Testing approach (step 10). Define these:
+  - Test categories: answerable, unanswerable, escalation, restricted-document
+    leakage, PII, and prompt-injection attempts.
+  - Pass criteria, for example 100% on escalation and leakage, and at least 90%
+    on answerable cases.
+  - Growing the set from 20 to 50 or more cases with SME input.
+  - When to re-run it: after any change to prompts, chunking, thresholds or
+    documents.
+
+  D. Run and document (steps 4 and 5). Do these in order:
+  1. Re-run ingest.
+  2. Run python -m eval.run_eval.
+  3. Run 8 to 10 manual questions across the categories above.
+  4. Record each question, answer, citation, and pass or fail in the document.
+  5. List the failures and the fixes you recommend.
+
+  E. Optional hardening. Add a reranker or an answer-support check, because the
+  score threshold can't separate answerable from unanswerable questions. Also
+  add semantic escalation detection, and role-based filtering that would let the
+  agency manual back into the index.
+
+  Steps 1 to 3 and 9 need no further work. The rest is mostly writing, plus one
+  eval run.
+
+  doc/HANDS_ON_CHALLENGE.md appears to be empty. Do you want me to fill it with
+  A to D, running the eval and recording real results, or do you want a
+  different deliverable?
+
+✻ Churned for 22s · done 11:17 PM
+
+❯ yes                                                                           
+
+  Listed 1 directory, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Write(doc/HANDS_ON_CHALLENGE.md)
+  ⎿  Wrote 146 lines to doc/HANDS_ON_CHALLENGE.md
+       1 # Hands-on Challenge: AI Knowledge Assistant
+       2 
+       3 Built with Claude (`claude-sonnet-4-6` via LangChain), local emb
+         eddings (`all-MiniLM-L6-v2`) and a JSON vector index. Run on 202
+         6-12-14.
+       4 
+       5 ## Summary
+       6 
+       7 | # | Step | Where |
+       8 |---|---|---|
+     … +138 lines (ctrl+o to expand)
+
+⏺ Update(doc/HANDS_ON_CHALLENGE.md)
+  ⎿  Added 1 line, removed 1 line
+      111 
+      112  ### 10.1 Golden set
+      113 
+      114 -**20/20 passed. Audit chain intact.** The set covers 7 PRUPers
+          -onal Accident and PRUShield facts, 5 claims-page facts, 2 off-
+          -topic questions, 3 escalations and a restricted-manual case.  
+      114 +**20/20 passed. Audit chain intact.** The set covers 7 PRUPers
+          +onal Accident and PRUShield brochure facts, 7 claims-page and 
+          +service facts, 2 off-topic questions, 3 escalations, 1 restric
+          +ted-manual case (commission rate, expected no answer).        
+      115 
+      116  ### 10.2 Manual questions
+      117 
+
+⏺ I'm checking two facts in the document I just wrote, the PDF count and the
+  golden-set breakdown, because I stated both without verifying them.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I filled in doc/HANDS_ON_CHALLENGE.md with all 10 steps and recorded real
+  results from this run. I haven't committed it.
+
+  Test results
+  - Golden set: 20/20 passed, and the audit log chain is intact.
+  - Manual questions: I asked 10 more questions. Seven passed outright,
+    including PII redaction (the test email and NRIC are not in the log),
+    complaint escalation and the restricted agency manual staying out.
+  - Prompt injection: The test passed only because the retrieval score was low.
+    Nothing explicitly detected the attempt.
+
+  What needs attention
+  - Critical illness question: "Best way to cover critical illness" returned a
+    product summary instead of escalating. The escalation list only catches
+    "best plan", so this reads as a recommendation. Widening the keyword list or
+    adding an intent check would fix it.
+  - PRUCancer360 early-stage question: The answer quotes "100% payout for all
+    cancer stages" with a caveat. It is close to a coverage promise, so it needs
+    sign-off from a subject-matter expert.
+  - Weak refusals: Retrieval scores don't separate answerable from unanswerable
+    questions. The Acme toaster and consultant-commission questions scored 0.46
+    and 0.47, which is in the range of real answers. Refusals depend on the
+    model, so a reranker or an answer-support check would be a safer guard.
+  - Gaps in the build: Role-based access isn't built, there is no document owner
+    or approval metadata, and the LLM provider's data-retention terms are
+    unconfirmed.
+
+  Two numbers in my earlier plan were wrong, and the document uses the corrected
+  ones. There are 50 PDFs (41 unique file names), not "about 45". The golden
+  set has 8 claims-page questions, not 5.
+
+  I didn't measure response time, so requirement R10 (under about 10 seconds) is
+  still untested.
+
+  Do you want me to add the two problem questions as golden cases and widen the
+  escalation terms next?
+
+✻ Sautéed for 2m 35s · done 11:22 PM
+
+※ recap: Goal: complete your 10-step knowledge assistant challenge, and I've now written up the results in doc/HANDS_ON_CHALLENGE.md (20/20 golden cases passed, two weak spots found). Next, I'd add those two questions as golden cases and widen the escalation terms, if you approve. (turn off recaps in /config)
