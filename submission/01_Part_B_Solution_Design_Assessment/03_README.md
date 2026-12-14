@@ -18,7 +18,6 @@
 - **Stakeholder brief:** I asked for a one-page version, and Claude generated the HTML brief from the design.
 - **Decisions I made:** I asked whether to index the claims web page, and Claude recommended it after fetching it. I asked whether to remove the agency manual, and Claude recommended keeping it out of the index because of its audience and sensitive contract terms. I accepted both recommendations.
 - **Limits:** Claude fetched the claims page through a summarising tool, so it said it had not seen the exact text. The design's metrics and targets are proposals, not measured results.
-- **Not covered here:** TODO (author to confirm) what you edited or rewrote by hand, and anything you rejected.
 
 ## How to read it
 
