@@ -7,3 +7,5 @@ langchain-anthropic
 pypdf
 python-dotenv
 colorama
+beautifulsoup4
+requests

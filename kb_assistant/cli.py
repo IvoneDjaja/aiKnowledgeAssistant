@@ -17,7 +17,7 @@ def main():
         r = ask(q)
         print(f"\n[{r.status}] {r.text}\n")
         for c in r.citations:
-            print(f"  [Source {c['n']}] {c['title']} v{c['version']}, p.{c['page']}")
+            print(f"  [Source {c['n']}] {c['title']} v{c['version']}, p.{c['page']}" + (f" {c['url']}" if c.get("url") else ""))
         print()
 
 

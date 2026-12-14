@@ -1,14 +1,18 @@
 """Build the index: PDF -> metadata -> chunks -> embeddings. Run: python -m kb_assistant.ingest"""
 import hashlib
+import re
 from datetime import date
 
+import requests
+from bs4 import BeautifulSoup
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from .config import (CHUNK_OVERLAP, CHUNK_SIZE, DATA_DIR, EMBEDDING_MODEL,
-                     INDEX_PATH)
+                     INDEX_PATH, WEB_SOURCES)
 
 
 def get_embeddings():
@@ -55,8 +59,45 @@ def load_documents():
     return docs
 
 
+def load_web_documents():
+    """Fetch each configured page and keep its text. The version is a hash of the
+    text, so a changed page gets a new version; retrieved_on records the snapshot date."""
+    docs = []
+    for src in WEB_SOURCES:
+        try:
+            resp = requests.get(src["url"], timeout=30,
+                                headers={"User-Agent": "Mozilla/5.0 (kb-assistant prototype)"})
+            resp.raise_for_status()
+        except Exception as e:
+            print(f"SKIP {src['url']}: {e}")
+            continue
+        soup = BeautifulSoup(resp.text, "html.parser")
+        # Phone lines live in footer links; keep only those, drop the rest of the footer.
+        contacts = []
+        for a in soup.find_all("a"):
+            t = " ".join(a.get_text(" ", strip=True).split())
+            if re.search(r"\d{4}\s?\d{3}\s?\d{4}|\+65\s?\d{4}\s?\d{4}", t) and t not in contacts:
+                contacts.append(t)
+        for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "svg"]):
+            tag.decompose()
+        root = soup.find("main") or soup.body
+        text = "\n".join(l.strip() for l in root.get_text("\n").splitlines() if l.strip())
+        digest = hashlib.sha256((text + "".join(contacts)).encode()).hexdigest()
+        meta = dict(doc_id=digest[:12], title=src["title"], file=src["url"], source_url=src["url"],
+                    page_label="web", categories=[src["category"]], status="approved",
+                    version=digest[:8], indexed_on=date.today().isoformat(),
+                    retrieved_on=date.today().isoformat())
+        docs.append(Document(page_content=text, metadata=dict(meta)))
+        if contacts:  # own chunk so phone-number questions retrieve it directly
+            docs.append(Document(
+                page_content="Prudential Contact Centre phone number and customer service hours:\n"
+                             + "\n".join(contacts),
+                metadata={**meta, "page_label": "web (contact)"}))
+    return docs
+
+
 def build_index():
-    docs = load_documents()
+    docs = load_documents() + load_web_documents()
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, add_start_index=True)
     chunks = [c for c in splitter.split_documents(docs) if len(c.page_content.strip()) > 50]

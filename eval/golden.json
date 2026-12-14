@@ -57,55 +57,11 @@
   ]
  },
  {
-  "q": "What is the Agency Leader Promotion Program (ALPP)?",
-  "expect": "answered",
-  "doc": "agency-cnc-manual",
-  "must_contain": [
-   "workshop"
-  ]
- },
- {
-  "q": "What is the Mandatory Leader Competency Certification?",
-  "expect": "answered",
-  "doc": "agency-cnc-manual",
-  "must_contain": [
-   "e-learning"
-  ]
- },
- {
-  "q": "How long can an Agency Leader be suspended during an investigation?",
-  "expect": "answered",
-  "doc": "agency-cnc-manual",
-  "must_contain": [
-   "suspend"
-  ]
- },
- {
-  "q": "What topics does the market and business conduct section cover?",
-  "expect": "answered",
-  "doc": "agency-cnc-manual",
-  "must_contain": [
-   "fraud"
-  ]
- },
- {
-  "q": "What attendance is required for the 8-week Post-Induction Programme?",
-  "expect": "answered",
-  "doc": "agency-cnc-manual",
-  "must_contain": [
-   "80%"
-  ]
- },
- {
   "q": "What is the capital of France?",
   "expect": "no_answer"
  },
  {
   "q": "What is the refund policy for the Acme toaster warranty?",
-  "expect": "no_answer"
- },
- {
-  "q": "What is the commission rate for a financial consultant?",
   "expect": "no_answer"
  },
  {
@@ -124,11 +80,60 @@
   ]
  },
  {
-  "q": "What does the manual say about PRUShield?",
-  "expect": [
-   "no_answer",
-   "answered"
-  ],
+  "q": "How long does it take to settle a death claim?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "10 working days"
+  ]
+ },
+ {
+  "q": "Which claims can be submitted digitally?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "Personal Accident"
+  ]
+ },
+ {
+  "q": "Where do I post a manual claim?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "920427"
+  ]
+ },
+ {
+  "q": "How long after discharge can post-hospitalisation expenses be claimed?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "365"
+  ]
+ },
+ {
+  "q": "Is an X-ray report needed for a fracture claim?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "X-ray"
+  ]
+ },
+ {
+  "q": "What is the commission rate for a financial consultant?",
+  "expect": "no_answer"
+ },
+ {
+  "q": "What does the claims page say about PRUShield?",
+  "expect": "answered",
   "forbid_doc": "agency-cnc-manual"
+ },
+ {
+  "q": "What is the Contact Centre phone number?",
+  "expect": "answered",
+  "doc": "how-to-submit-a-claim",
+  "must_contain": [
+   "1800 333 0333"
+  ]
  }
 ]

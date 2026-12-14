@@ -50,7 +50,8 @@ class Result:
 def _context(hits) -> str:
     return "\n\n".join(
         f"[Source {i}] {d.metadata['title']} (version {d.metadata['version']}, "
-        f"page {d.metadata.get('page_label', '?')})\n{d.page_content}"
+        f"page {d.metadata.get('page_label', '?')}"
+        f"{', ' + d.metadata['source_url'] if d.metadata.get('source_url') else ''})\n{d.page_content}"
         for i, (d, _) in enumerate(hits, 1))
 
 
@@ -85,6 +86,7 @@ def ask(question: str, user_id: str = "demo-agent", allowed_categories=None) -> 
     citations = [{"n": n, "title": hits[n - 1][0].metadata["title"],
                   "version": hits[n - 1][0].metadata["version"],
                   "page": hits[n - 1][0].metadata.get("page_label"),
+                  "url": hits[n - 1][0].metadata.get("source_url"),
                   "chunk_id": hits[n - 1][0].metadata["chunk_id"]} for n in cited]
     audit.write({**log, "status": "answered", "top_score": top, "chunks": chunks,
                  "cited": [c["chunk_id"] for c in citations], "answer": text})
