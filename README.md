@@ -50,21 +50,20 @@ Choice: CS agent, in a CRM side panel or chat widget
 Notes: Role-based access: agents see only the document sets they're entitled to.
 ────────────────────────────────────────
 Component: Knowledge base
-Choice: Brochures, SOPs, FAQs, and policy wording, with metadata: product_line,
-category, version, effective_date, source_file
-Notes: The folder structure in data/ becomes metadata. Duplicate files are
-de-duplicated by hash.
+Choice: Brochures, SOPs, FAQs, and policy wording, with metadata: product_line, category,
+version, effective_date, source_file
+Notes: The folder structure in data/ becomes metadata. Duplicate files are de-duplicated by
+hash.
 ────────────────────────────────────────
 Component: Ingestion
-Choice: PDF loader, then structure-aware chunking (about 500–800 tokens, with
-overlap) using langchain-text-splitters. Tables get special handling because
-benefit tables are common in the brochures.
+Choice: PDF loader, then structure-aware chunking (about 500–800 tokens, with overlap) using
+langchain-text-splitters. Tables get special handling because benefit tables are common in the
+brochures.
 Notes: Scheduled re-index when documents change, with versioning.
 ────────────────────────────────────────
 Component: Embeddings and store
-Choice: sentence-transformers via langchain-huggingface for the prototype. The
-vector store could be Chroma or FAISS locally, then pgvector or a managed store in
-production.
+Choice: sentence-transformers via langchain-huggingface for the prototype. The vector store
+could be Chroma or FAISS locally, then pgvector or a managed store in production.
 Notes: Hybrid search (BM25 plus vectors) helps with product names and codes.
 ────────────────────────────────────────
 Component: RAG
@@ -72,8 +71,8 @@ Choice: Retrieve top 20, rerank to 5, then generate with a grounded prompt
 Notes: A "no answer, escalate to SME" fallback prevents guessing.
 ────────────────────────────────────────
 Component: LLM
-Choice: Claude, for example claude-sonnet-5-5 for answers. A smaller model handles
-query rewriting and classification.
+Choice: Claude, for example claude-sonnet-5-5 for answers. A smaller model handles query
+rewriting and classification.
 Notes: Temperature near 0. The model should be able to say it doesn't know.
 
 Phases
@@ -110,5 +109,3 @@ Open questions
 1. Should the first scope be only the existing product brochures, or also internal SOPs? SOPs aren't in the repo yet.
 2. Are there data-residency or approved-vendor constraints that rule out a hosted LLM API?
 3. Where will agents use it: the CRM, a standalone web app, or Slack/Teams?
-
-Once you've answered those, I can start on phase 1: a rebuild of the ingestion and retrieval pipeline from requirements.txt, with cited answers through agent.py. I can also turn this plan into a shareable one-page document if you want one for stakeholders.
