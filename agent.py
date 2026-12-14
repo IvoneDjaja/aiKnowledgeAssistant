@@ -1,4 +1,7 @@
+from dotenv import load_dotenv
 from langchain.agents import create_agent
+
+load_dotenv()
 
 def get_weather(city: str) -> str:
     """Get weather for a given city."""
