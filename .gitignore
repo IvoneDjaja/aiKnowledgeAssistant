@@ -1,1 +1,4 @@
 .env
+index/
+logs/audit.jsonl
+__pycache__/

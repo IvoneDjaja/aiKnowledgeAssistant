@@ -2,3 +2,8 @@ langchain-community==0.4.2
 langchain-text-splitters
 langchain-huggingface
 sentence-transformers
+langchain
+langchain-anthropic
+pypdf
+python-dotenv
+colorama
