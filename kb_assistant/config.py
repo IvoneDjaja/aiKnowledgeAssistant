@@ -12,7 +12,9 @@ WEB_SOURCES = [
      "title": "how-to-submit-a-claim", "category": "service/claims"},
 ]
 
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+_LOCAL_EMBEDDING = ROOT / "models" / "all-MiniLM-L6-v2"
+# Use the locally downloaded copy if present, else fall back to the Hub id.
+EMBEDDING_MODEL = str(_LOCAL_EMBEDDING) if _LOCAL_EMBEDDING.exists() else "sentence-transformers/all-MiniLM-L6-v2"
 LLM_MODEL = os.getenv("KB_LLM_MODEL", "claude-sonnet-4-6")
 
 CHUNK_SIZE = 1000
